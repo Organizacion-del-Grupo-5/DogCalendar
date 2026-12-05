@@ -1,0 +1,39 @@
+name: Compilar LaTeX a PDF
+
+on:
+  push:
+    branches: [Christian-V]
+    paths:
+      - '02-Elicitacion/**.tex'
+      - '.github/workflows/compilar-latex.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compilar documentos
+        uses: xu-cheng/latex-action@v3
+        with:
+          working_directory: 02-Elicitacion
+          work_in_root_file_dir: true
+          root_file: |
+            documento-de-elicitacion.tex
+            evidencias/registro-de-evidencias.tex
+
+      - name: Subir los PDF al repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898333+github-actions[bot]@users.noreply.github.com"
+          git add 02-Elicitacion/documento-de-elicitacion.pdf 02-Elicitacion/evidencias/registro-de-evidencias.pdf
+          if git diff --cached --quiet; then
+            echo "Los PDF no cambiaron."
+          else
+            git commit -m "docs: generar PDF del documento de elicitación y del registro de evidencias"
+            git push
+          fi
